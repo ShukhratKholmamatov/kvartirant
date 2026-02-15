@@ -1,0 +1,463 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================================
+// ENUMS
+// ============================================================
+
+enum UserRole {
+  GUEST
+  LANDLORD
+  ADMIN
+}
+
+enum PropertyStatus {
+  DRAFT
+  PENDING_APPROVAL
+  APPROVED
+  REJECTED
+  SUSPENDED
+}
+
+enum PropertyType {
+  APARTMENT
+  HOUSE
+  ROOM
+  STUDIO
+  VILLA
+  HOSTEL
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+  COMPLETED
+}
+
+enum NotificationType {
+  BOOKING_REQUEST
+  BOOKING_CONFIRMED
+  BOOKING_CANCELLED
+  BOOKING_COMPLETED
+  REVIEW_RECEIVED
+  REVIEW_REPLY
+  PROPERTY_APPROVED
+  PROPERTY_REJECTED
+  PROPERTY_SUSPENDED
+  MESSAGE_RECEIVED
+  ACCOUNT_VERIFIED
+  SYSTEM
+}
+
+// ============================================================
+// USER & AUTH
+// ============================================================
+
+model User {
+  id                 String    @id @default(uuid())
+  email              String    @unique
+  passwordHash       String
+  firstName          String
+  lastName           String
+  phone              String?
+  avatarUrl          String?
+  role               UserRole  @default(GUEST)
+  bio                String?
+
+  emailVerified      Boolean   @default(false)
+  phoneVerified      Boolean   @default(false)
+  idDocumentUrl      String?
+  isIdentityVerified Boolean   @default(false)
+  verifiedBadge      Boolean   @default(false)
+
+  isBanned           Boolean   @default(false)
+  banReason          String?
+  isActive           Boolean   @default(true)
+
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+  lastLoginAt        DateTime?
+
+  properties         Property[]
+  bookings           Booking[]
+  reviews            Review[]
+  reviewReplies      ReviewReply[]
+  favorites          Favorite[]
+  sentMessages       Message[]      @relation("SentMessages")
+  receivedMessages   Message[]      @relation("ReceivedMessages")
+  notifications      Notification[]
+  refreshTokens      RefreshToken[]
+  conversationsAsUser1 Conversation[] @relation("ConversationUser1")
+  conversationsAsUser2 Conversation[] @relation("ConversationUser2")
+
+  @@index([email])
+  @@index([role])
+  @@map("users")
+}
+
+model RefreshToken {
+  id        String   @id @default(uuid())
+  token     String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([token])
+  @@map("refresh_tokens")
+}
+
+model PasswordResetToken {
+  id        String   @id @default(uuid())
+  token     String   @unique
+  email     String
+  expiresAt DateTime
+  used      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([token])
+  @@index([email])
+  @@map("password_reset_tokens")
+}
+
+model EmailVerificationToken {
+  id        String   @id @default(uuid())
+  token     String   @unique
+  email     String
+  expiresAt DateTime
+  used      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([token])
+  @@map("email_verification_tokens")
+}
+
+// ============================================================
+// PROPERTY
+// ============================================================
+
+model Property {
+  id               String         @id @default(uuid())
+  title            String
+  description      String
+  slug             String         @unique
+
+  city             String
+  district         String?
+  address          String
+  latitude         Float?
+  longitude        Float?
+
+  propertyType     PropertyType
+  rooms            Int
+  bathrooms        Int
+  maxGuests        Int
+  areaSquareMeters Float?
+
+  pricePerNight    Decimal        @db.Decimal(12, 2)
+  pricePerWeek     Decimal?       @db.Decimal(12, 2)
+  pricePerMonth    Decimal?       @db.Decimal(12, 2)
+  cleaningFee      Decimal?       @db.Decimal(12, 2)
+
+  checkInTime      String?        @default("14:00")
+  checkOutTime     String?        @default("12:00")
+  houseRules       String?
+  cancellationPolicy String?      @default("flexible")
+
+  status           PropertyStatus @default(DRAFT)
+  rejectionReason  String?
+  isFeatured       Boolean        @default(false)
+
+  averageRating    Float          @default(0)
+  totalReviews     Int            @default(0)
+
+  landlordId       String
+  landlord         User           @relation(fields: [landlordId], references: [id], onDelete: Cascade)
+
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  photos           PropertyPhoto[]
+  amenities        PropertyAmenity[]
+  bookings         Booking[]
+  reviews          Review[]
+  favorites        Favorite[]
+  blockedDates     BlockedDate[]
+
+  @@index([city])
+  @@index([status])
+  @@index([landlordId])
+  @@index([propertyType])
+  @@index([pricePerNight])
+  @@index([slug])
+  @@map("properties")
+}
+
+model PropertyPhoto {
+  id         String   @id @default(uuid())
+  url        String
+  caption    String?
+  sortOrder  Int      @default(0)
+  isPrimary  Boolean  @default(false)
+
+  propertyId String
+  property   Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+
+  createdAt  DateTime @default(now())
+
+  @@index([propertyId])
+  @@map("property_photos")
+}
+
+model Amenity {
+  id       String            @id @default(uuid())
+  name     String            @unique
+  nameUz   String?
+  nameRu   String?
+  icon     String?
+  category String?
+
+  properties PropertyAmenity[]
+
+  @@map("amenities")
+}
+
+model PropertyAmenity {
+  propertyId String
+  amenityId  String
+  property   Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  amenity    Amenity  @relation(fields: [amenityId], references: [id], onDelete: Cascade)
+
+  @@id([propertyId, amenityId])
+  @@map("property_amenities")
+}
+
+model BlockedDate {
+  id         String   @id @default(uuid())
+  propertyId String
+  property   Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  startDate  DateTime @db.Date
+  endDate    DateTime @db.Date
+  reason     String?
+
+  createdAt  DateTime @default(now())
+
+  @@index([propertyId, startDate, endDate])
+  @@map("blocked_dates")
+}
+
+// ============================================================
+// BOOKING
+// ============================================================
+
+model Booking {
+  id               String        @id @default(uuid())
+
+  guestId          String
+  guest            User          @relation(fields: [guestId], references: [id], onDelete: Cascade)
+  propertyId       String
+  property         Property      @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+
+  checkIn          DateTime      @db.Date
+  checkOut         DateTime      @db.Date
+  numberOfGuests   Int
+
+  nightlyRate      Decimal       @db.Decimal(12, 2)
+  numberOfNights   Int
+  subtotal         Decimal       @db.Decimal(12, 2)
+  cleaningFee      Decimal       @db.Decimal(12, 2) @default(0)
+  totalPrice       Decimal       @db.Decimal(12, 2)
+
+  status           BookingStatus @default(PENDING)
+  cancelledBy      String?
+  cancellationReason String?
+  landlordNote     String?
+  guestNote        String?
+
+  confirmedAt      DateTime?
+  cancelledAt      DateTime?
+  completedAt      DateTime?
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  review           Review?
+
+  @@index([guestId])
+  @@index([propertyId])
+  @@index([status])
+  @@index([checkIn, checkOut])
+  @@index([propertyId, checkIn, checkOut, status])
+  @@map("bookings")
+}
+
+// ============================================================
+// REVIEWS
+// ============================================================
+
+model Review {
+  id                  String   @id @default(uuid())
+
+  overallRating       Int
+  cleanlinessRating   Int?
+  locationRating      Int?
+  valueRating         Int?
+  communicationRating Int?
+
+  comment             String
+  isPublished         Boolean  @default(true)
+
+  guestId             String
+  guest               User     @relation(fields: [guestId], references: [id], onDelete: Cascade)
+  propertyId          String
+  property            Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  bookingId           String   @unique
+  booking             Booking  @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+
+  reply               ReviewReply?
+
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  @@index([propertyId])
+  @@index([guestId])
+  @@map("reviews")
+}
+
+model ReviewReply {
+  id         String   @id @default(uuid())
+  comment    String
+  reviewId   String   @unique
+  review     Review   @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  landlordId String
+  landlord   User     @relation(fields: [landlordId], references: [id], onDelete: Cascade)
+
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@map("review_replies")
+}
+
+// ============================================================
+// FAVORITES
+// ============================================================
+
+model Favorite {
+  id         String   @id @default(uuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  propertyId String
+  property   Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+
+  createdAt  DateTime @default(now())
+
+  @@unique([userId, propertyId])
+  @@index([userId])
+  @@map("favorites")
+}
+
+// ============================================================
+// CHAT / MESSAGING
+// ============================================================
+
+model Conversation {
+  id         String    @id @default(uuid())
+
+  user1Id    String
+  user1      User      @relation("ConversationUser1", fields: [user1Id], references: [id], onDelete: Cascade)
+  user2Id    String
+  user2      User      @relation("ConversationUser2", fields: [user2Id], references: [id], onDelete: Cascade)
+
+  propertyId String?
+
+  messages   Message[]
+
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  @@unique([user1Id, user2Id])
+  @@index([user1Id])
+  @@index([user2Id])
+  @@map("conversations")
+}
+
+model Message {
+  id             String       @id @default(uuid())
+  content        String
+  isRead         Boolean      @default(false)
+
+  senderId       String
+  sender         User         @relation("SentMessages", fields: [senderId], references: [id], onDelete: Cascade)
+  receiverId     String
+  receiver       User         @relation("ReceivedMessages", fields: [receiverId], references: [id], onDelete: Cascade)
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  createdAt      DateTime     @default(now())
+
+  @@index([conversationId])
+  @@index([senderId])
+  @@index([receiverId])
+  @@map("messages")
+}
+
+// ============================================================
+// NOTIFICATIONS
+// ============================================================
+
+model Notification {
+  id        String           @id @default(uuid())
+  type      NotificationType
+  title     String
+  message   String
+  data      Json?
+  isRead    Boolean          @default(false)
+  emailSent Boolean          @default(false)
+
+  userId    String
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime         @default(now())
+
+  @@index([userId, isRead])
+  @@index([userId, createdAt])
+  @@map("notifications")
+}
+
+// ============================================================
+// PLATFORM DATA
+// ============================================================
+
+model City {
+  id        String  @id @default(uuid())
+  name      String  @unique
+  nameUz    String?
+  nameRu    String?
+  slug      String  @unique
+  imageUrl  String?
+  latitude  Float?
+  longitude Float?
+  isPopular Boolean @default(false)
+
+  @@map("cities")
+}
+
+model ContactSubmission {
+  id         String   @id @default(uuid())
+  name       String
+  email      String
+  subject    String
+  message    String
+  isResolved Boolean  @default(false)
+
+  createdAt  DateTime @default(now())
+
+  @@map("contact_submissions")
+}
