@@ -80,7 +80,7 @@ export default function MyBookingsPage() {
           {filtered.map((booking: any) => (
             <Link
               key={booking.id}
-              to={`/guest/bookings/${booking.id}`}
+              to={`/bookings/${booking.id}`}
               className="flex flex-col sm:flex-row items-start sm:items-center gap-4 bg-white rounded-xl border border-border p-4 hover:shadow-md transition-shadow group"
             >
               {/* Property Thumbnail */}
@@ -96,7 +96,7 @@ export default function MyBookingsPage() {
                   {booking.property?.title}
                 </h3>
                 <p className="text-xs text-muted-foreground mt-1">
-                  {formatDate(booking.checkInDate)} - {formatDate(booking.checkOutDate)}
+                  {formatDate(booking.checkIn)} - {formatDate(booking.checkOut)}
                 </p>
                 <p className="text-xs text-muted-foreground mt-0.5">
                   {booking.numberOfGuests} guest{booking.numberOfGuests > 1 ? 's' : ''}

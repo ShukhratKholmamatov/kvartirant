@@ -134,11 +134,11 @@ export default function PropertyBookingsPage() {
                   <div className="flex flex-wrap gap-x-6 gap-y-1 text-sm">
                     <div>
                       <span className="text-muted-foreground">Check-in: </span>
-                      <span className="font-medium">{formatDate(booking.checkInDate)}</span>
+                      <span className="font-medium">{formatDate(booking.checkIn)}</span>
                     </div>
                     <div>
                       <span className="text-muted-foreground">Check-out: </span>
-                      <span className="font-medium">{formatDate(booking.checkOutDate)}</span>
+                      <span className="font-medium">{formatDate(booking.checkOut)}</span>
                     </div>
                     <div>
                       <span className="text-muted-foreground">Guests: </span>

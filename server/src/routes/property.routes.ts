@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { propertyController } from '../controllers/property.controller';
-import { authenticate } from '../middleware/auth';
+import { authenticate, optionalAuth } from '../middleware/auth';
 import { requireRole } from '../middleware/roles';
 import { validate } from '../middleware/validate';
 import { uploadMultiple } from '../middleware/upload';
@@ -17,7 +17,7 @@ router.get('/', propertyController.search);
 router.get('/featured', propertyController.getFeatured);
 router.get('/cities', propertyController.getCities);
 router.get('/amenities', propertyController.getAmenities);
-router.get('/:slug', propertyController.getBySlug);
+router.get('/:slug', optionalAuth, propertyController.getBySlug);
 router.get('/:id/availability', propertyController.getAvailability);
 
 // Landlord routes

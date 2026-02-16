@@ -107,7 +107,7 @@ export class PropertyService {
     return { message: 'Property deleted successfully' };
   }
 
-  async getBySlug(slug: string) {
+  async getBySlug(slug: string, userId?: string) {
     const property = await prisma.property.findUnique({
       where: { slug },
       include: {
@@ -138,7 +138,13 @@ export class PropertyService {
       },
     });
 
-    if (!property || property.status !== 'APPROVED') {
+    if (!property) {
+      throw new NotFoundError('Property');
+    }
+
+    // Allow owner to view their own property regardless of status
+    const isOwner = userId && property.landlordId === userId;
+    if (property.status !== 'APPROVED' && !isOwner) {
       throw new NotFoundError('Property');
     }
 

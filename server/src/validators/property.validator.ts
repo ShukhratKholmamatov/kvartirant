@@ -1,5 +1,8 @@
 import { z } from 'zod';
 
+// Transform 0 to undefined for optional positive number fields
+const optionalPositive = z.number().optional().transform((val) => (val && val > 0 ? val : undefined));
+
 export const createPropertySchema = z.object({
   title: z.string().min(3, 'Title must be at least 3 characters').max(200),
   description: z.string().min(10, 'Description must be at least 10 characters').max(5000),
@@ -12,11 +15,11 @@ export const createPropertySchema = z.object({
   rooms: z.number().int().min(1).max(20),
   bathrooms: z.number().int().min(1).max(10),
   maxGuests: z.number().int().min(1).max(50),
-  areaSquareMeters: z.number().positive().optional(),
+  areaSquareMeters: optionalPositive,
   pricePerNight: z.number().positive('Price per night must be positive'),
-  pricePerWeek: z.number().positive().optional(),
-  pricePerMonth: z.number().positive().optional(),
-  cleaningFee: z.number().min(0).optional(),
+  pricePerWeek: optionalPositive,
+  pricePerMonth: optionalPositive,
+  cleaningFee: z.number().min(0).optional().transform((val) => (val && val > 0 ? val : undefined)),
   checkInTime: z.string().optional(),
   checkOutTime: z.string().optional(),
   houseRules: z.string().max(2000).optional(),

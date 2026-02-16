@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Users, Building, Calendar, MapPin, TrendingUp } from 'lucide-react';
+import { Users, Building, Calendar, MapPin, TrendingUp, ClipboardList } from 'lucide-react';
 import api from '@/lib/api';
 import StatCard from '@/components/shared/StatCard';
 import LoadingSpinner from '@/components/shared/LoadingSpinner';
@@ -17,85 +17,93 @@ export default function AdminDashboard() {
 
   if (loading) return <LoadingSpinner />;
 
+  const totalUsers = stats?.users?.total ?? 0;
+  const totalProperties = stats?.properties?.total ?? 0;
+  const totalBookings = stats?.bookings?.total ?? 0;
+  const pendingApprovals = stats?.properties?.pending ?? 0;
+
   return (
-    <div className="max-w-7xl mx-auto px-4 py-8">
+    <div>
       <div className="mb-8">
         <h1 className="text-2xl font-bold">Admin Dashboard</h1>
-        <p className="text-muted-foreground">Platform overview and management.</p>
+        <p className="text-muted-foreground text-sm mt-1">Platform overview and management.</p>
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-10">
         <StatCard
           title="Total Users"
-          value={stats?.totalUsers ?? 0}
+          value={totalUsers}
           icon={Users}
         />
         <StatCard
           title="Total Properties"
-          value={stats?.totalProperties ?? 0}
+          value={totalProperties}
           icon={Building}
         />
         <StatCard
           title="Total Bookings"
-          value={stats?.totalBookings ?? 0}
+          value={totalBookings}
           icon={Calendar}
         />
         <StatCard
           title="Pending Approvals"
-          value={stats?.pendingApprovals ?? 0}
-          icon={TrendingUp}
+          value={pendingApprovals}
+          icon={ClipboardList}
         />
       </div>
 
       {/* Quick Stats */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Top Cities */}
-        <div className="bg-white rounded-xl border border-border p-6">
-          <h2 className="font-semibold mb-4 flex items-center gap-2">
-            <MapPin className="h-4 w-4 text-primary" />
+        <div className="bg-white rounded-2xl border border-border/60 p-6 shadow-sm">
+          <h2 className="font-semibold text-base mb-5 flex items-center gap-2">
+            <div className="w-8 h-8 rounded-xl bg-primary/10 flex items-center justify-center">
+              <MapPin className="h-4 w-4 text-primary" />
+            </div>
             Top Cities
           </h2>
           {stats?.topCities && stats.topCities.length > 0 ? (
             <div className="space-y-3">
               {stats.topCities.map((city: any, i: number) => (
-                <div key={i} className="flex items-center justify-between">
+                <div key={i} className="flex items-center justify-between py-2 px-3 rounded-xl hover:bg-slate-50 transition-colors">
                   <div className="flex items-center gap-3">
-                    <span className="w-6 h-6 bg-primary/10 rounded-full flex items-center justify-center text-xs font-bold text-primary">
+                    <span className="w-7 h-7 bg-gradient-to-br from-primary/20 to-primary/5 rounded-lg flex items-center justify-center text-xs font-bold text-primary">
                       {i + 1}
                     </span>
                     <span className="text-sm font-medium">{city.name || city.city}</span>
                   </div>
-                  <span className="text-sm text-muted-foreground">
+                  <span className="text-sm text-muted-foreground font-medium">
                     {city.propertyCount || city.count || 0} properties
                   </span>
                 </div>
               ))}
             </div>
           ) : (
-            <p className="text-sm text-muted-foreground">No city data available.</p>
+            <p className="text-sm text-muted-foreground text-center py-6">No city data available.</p>
           )}
         </div>
 
-        {/* Recent Activity */}
-        <div className="bg-white rounded-xl border border-border p-6">
-          <h2 className="font-semibold mb-4 flex items-center gap-2">
-            <TrendingUp className="h-4 w-4 text-primary" />
+        {/* Platform Summary */}
+        <div className="bg-white rounded-2xl border border-border/60 p-6 shadow-sm">
+          <h2 className="font-semibold text-base mb-5 flex items-center gap-2">
+            <div className="w-8 h-8 rounded-xl bg-primary/10 flex items-center justify-center">
+              <TrendingUp className="h-4 w-4 text-primary" />
+            </div>
             Platform Summary
           </h2>
-          <div className="space-y-4">
+          <div className="space-y-1">
             {[
-              { label: 'Active Properties', value: stats?.activeProperties ?? stats?.approvedProperties ?? '-' },
-              { label: 'Pending Properties', value: stats?.pendingProperties ?? stats?.pendingApprovals ?? '-' },
-              { label: 'Active Bookings', value: stats?.activeBookings ?? stats?.confirmedBookings ?? '-' },
-              { label: 'Completed Bookings', value: stats?.completedBookings ?? '-' },
-              { label: 'Total Reviews', value: stats?.totalReviews ?? '-' },
-              { label: 'Landlords', value: stats?.totalLandlords ?? '-' },
-              { label: 'Guests', value: stats?.totalGuests ?? '-' },
+              { label: 'Active Properties', value: stats?.properties?.approved ?? '-' },
+              { label: 'Pending Properties', value: stats?.properties?.pending ?? '-' },
+              { label: 'Active Bookings', value: stats?.bookings?.confirmed ?? '-' },
+              { label: 'Completed Bookings', value: stats?.bookings?.completed ?? '-' },
+              { label: 'Landlords', value: stats?.users?.landlords ?? '-' },
+              { label: 'Guests', value: stats?.users?.guests ?? '-' },
             ].map((item) => (
-              <div key={item.label} className="flex items-center justify-between py-1 text-sm">
-                <span className="text-muted-foreground">{item.label}</span>
-                <span className="font-medium">{item.value}</span>
+              <div key={item.label} className="flex items-center justify-between py-2.5 px-3 rounded-xl hover:bg-slate-50 transition-colors">
+                <span className="text-sm text-muted-foreground">{item.label}</span>
+                <span className="text-sm font-semibold">{item.value}</span>
               </div>
             ))}
           </div>

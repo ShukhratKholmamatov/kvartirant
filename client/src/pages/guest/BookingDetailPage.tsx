@@ -74,7 +74,7 @@ export default function BookingDetailPage() {
         <AlertCircle className="h-12 w-12 text-red-500 mx-auto mb-4" />
         <h2 className="text-xl font-bold mb-2">Error</h2>
         <p className="text-muted-foreground mb-4">{error}</p>
-        <Link to="/guest/bookings" className="text-primary hover:underline">
+        <Link to="/bookings" className="text-primary hover:underline">
           Back to bookings
         </Link>
       </div>
@@ -92,7 +92,7 @@ export default function BookingDetailPage() {
     <div className="max-w-4xl mx-auto px-4 py-8">
       {/* Back link */}
       <Link
-        to="/guest/bookings"
+        to="/bookings"
         className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground mb-6"
       >
         <ArrowLeft className="h-4 w-4" />
@@ -146,14 +146,14 @@ export default function BookingDetailPage() {
                 <p className="text-xs text-muted-foreground mb-1">Check-in</p>
                 <div className="flex items-center gap-2">
                   <Calendar className="h-4 w-4 text-primary" />
-                  <span className="font-medium text-sm">{formatDate(booking.checkInDate)}</span>
+                  <span className="font-medium text-sm">{formatDate(booking.checkIn)}</span>
                 </div>
               </div>
               <div>
                 <p className="text-xs text-muted-foreground mb-1">Check-out</p>
                 <div className="flex items-center gap-2">
                   <Calendar className="h-4 w-4 text-primary" />
-                  <span className="font-medium text-sm">{formatDate(booking.checkOutDate)}</span>
+                  <span className="font-medium text-sm">{formatDate(booking.checkOut)}</span>
                 </div>
               </div>
               <div>

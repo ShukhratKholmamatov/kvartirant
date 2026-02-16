@@ -36,7 +36,7 @@ export class PropertyController {
 
   async getBySlug(req: Request, res: Response, next: NextFunction) {
     try {
-      const property = await propertyService.getBySlug(req.params.slug);
+      const property = await propertyService.getBySlug(req.params.slug, req.user?.userId);
       sendSuccess(res, property);
     } catch (error) {
       next(error);

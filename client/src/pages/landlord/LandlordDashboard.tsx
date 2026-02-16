@@ -116,7 +116,7 @@ export default function LandlordDashboard() {
                     Guest: {booking.guest?.firstName} {booking.guest?.lastName}
                   </p>
                   <p className="text-xs text-muted-foreground">
-                    {formatDate(booking.checkInDate)} - {formatDate(booking.checkOutDate)} | {formatPrice(booking.totalPrice)}
+                    {formatDate(booking.checkIn)} - {formatDate(booking.checkOut)} | {formatPrice(booking.totalPrice)}
                   </p>
                 </div>
                 <div className="flex gap-2 flex-shrink-0">

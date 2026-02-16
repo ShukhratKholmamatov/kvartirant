@@ -121,12 +121,13 @@ export default function ProfilePage() {
   if (loading) return <LoadingSpinner />;
 
   return (
-    <div className="max-w-3xl mx-auto px-4 py-8">
-      <h1 className="text-2xl font-bold mb-8">Profile Settings</h1>
+    <div className="max-w-3xl mx-auto">
+      <h1 className="text-2xl font-bold mb-2">Profile Settings</h1>
+      <p className="text-muted-foreground text-sm mb-8">Manage your personal information and security.</p>
 
       {/* Avatar Section */}
-      <div className="bg-white rounded-xl border border-border p-6 mb-6">
-        <h2 className="font-semibold mb-4">Profile Photo</h2>
+      <div className="bg-white rounded-2xl border border-border/60 p-6 sm:p-8 mb-6 shadow-sm">
+        <h2 className="font-semibold text-base mb-5">Profile Photo</h2>
         <div className="flex items-center gap-6">
           <div className="relative">
             {user?.avatarUrl ? (
@@ -161,8 +162,8 @@ export default function ProfilePage() {
       </div>
 
       {/* Profile Form */}
-      <form onSubmit={handleProfileSubmit} className="bg-white rounded-xl border border-border p-6 mb-6">
-        <h2 className="font-semibold mb-4">Personal Information</h2>
+      <form onSubmit={handleProfileSubmit} className="bg-white rounded-2xl border border-border/60 p-6 sm:p-8 mb-6 shadow-sm">
+        <h2 className="font-semibold text-base mb-5">Personal Information</h2>
 
         {message.text && (
           <div className={`mb-4 px-4 py-3 rounded-lg text-sm ${message.type === 'success' ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-600'}`}>
@@ -230,9 +231,9 @@ export default function ProfilePage() {
       </form>
 
       {/* Change Password */}
-      <form onSubmit={handlePasswordSubmit} className="bg-white rounded-xl border border-border p-6">
-        <h2 className="font-semibold mb-4 flex items-center gap-2">
-          <Lock className="h-4 w-4" />
+      <form onSubmit={handlePasswordSubmit} className="bg-white rounded-2xl border border-border/60 p-6 sm:p-8 shadow-sm">
+        <h2 className="font-semibold text-base mb-5 flex items-center gap-2">
+          <Lock className="h-4 w-4 text-muted-foreground" />
           Change Password
         </h2>
 

@@ -95,7 +95,7 @@ export const router = createBrowserRouter([
       { path: '/landlord/properties', element: <MyPropertiesPage /> },
       { path: '/landlord/properties/new', element: <AddPropertyPage /> },
       { path: '/landlord/properties/:id/edit', element: <AddPropertyPage /> },
-      { path: '/landlord/properties/:id/bookings', element: <PropertyBookingsPage /> },
+      { path: '/landlord/properties/:propertyId/bookings', element: <PropertyBookingsPage /> },
       { path: '/landlord/earnings', element: <EarningsPage /> },
       { path: '/landlord/messages', element: <MessagesPage /> },
     ],

@@ -135,9 +135,12 @@ export default function AddPropertyPage() {
     setError('');
 
     try {
-      // 1. Create property
+      // 1. Create property — map cityId to city name
+      const cityName = cities.find((c: any) => c.id === basic.cityId)?.name || basic.cityId;
+      const { cityId, ...basicRest } = basic;
       const { data: propData } = await api.post('/properties', {
-        ...basic,
+        ...basicRest,
+        city: cityName,
         ...pricing,
         amenityIds: selectedAmenities,
       });
@@ -147,13 +150,13 @@ export default function AddPropertyPage() {
       // 2. Upload photos
       if (photos.length > 0) {
         setUploadingPhotos(true);
+        const formData = new FormData();
         for (const photo of photos) {
-          const formData = new FormData();
-          formData.append('photo', photo);
-          await api.post(`/properties/${propertyId}/photos`, formData, {
-            headers: { 'Content-Type': 'multipart/form-data' },
-          });
+          formData.append('images', photo);
         }
+        await api.post(`/properties/${propertyId}/photos`, formData, {
+          headers: { 'Content-Type': 'multipart/form-data' },
+        });
         setUploadingPhotos(false);
       }
 
@@ -162,7 +165,13 @@ export default function AddPropertyPage() {
 
       navigate('/landlord/properties');
     } catch (err: any) {
-      setError(err.response?.data?.message || 'Failed to create property. Please try again.');
+      const data = err.response?.data;
+      if (data?.errors?.length) {
+        const details = data.errors.map((e: any) => `${e.field}: ${e.message}`).join('; ');
+        setError(`${data.message}: ${details}`);
+      } else {
+        setError(data?.message || 'Failed to create property. Please try again.');
+      }
     } finally {
       setSubmitting(false);
     }
@@ -213,7 +222,7 @@ export default function AddPropertyPage() {
 
       {/* Step 1: Basic Info */}
       {step === 0 && (
-        <div className="bg-white rounded-xl border border-border p-6 space-y-5">
+        <div className="bg-white rounded-2xl border border-border/60 p-6 sm:p-8 space-y-6 shadow-sm">
           <h2 className="font-semibold text-lg">Basic Information</h2>
 
           <div>
@@ -334,7 +343,7 @@ export default function AddPropertyPage() {
 
       {/* Step 2: Pricing */}
       {step === 1 && (
-        <div className="bg-white rounded-xl border border-border p-6 space-y-5">
+        <div className="bg-white rounded-2xl border border-border/60 p-6 sm:p-8 space-y-6 shadow-sm">
           <h2 className="font-semibold text-lg">Pricing</h2>
           <p className="text-sm text-muted-foreground">Set your prices in UZS. Only nightly price is required.</p>
 
@@ -393,7 +402,7 @@ export default function AddPropertyPage() {
 
       {/* Step 3: Amenities */}
       {step === 2 && (
-        <div className="bg-white rounded-xl border border-border p-6 space-y-5">
+        <div className="bg-white rounded-2xl border border-border/60 p-6 sm:p-8 space-y-6 shadow-sm">
           <h2 className="font-semibold text-lg">Amenities</h2>
           <p className="text-sm text-muted-foreground">Select the amenities available at your property.</p>
 
@@ -424,7 +433,7 @@ export default function AddPropertyPage() {
 
       {/* Step 4: Photos */}
       {step === 3 && (
-        <div className="bg-white rounded-xl border border-border p-6 space-y-5">
+        <div className="bg-white rounded-2xl border border-border/60 p-6 sm:p-8 space-y-6 shadow-sm">
           <h2 className="font-semibold text-lg">Photos</h2>
           <p className="text-sm text-muted-foreground">Upload photos of your property. The first photo will be the main image.</p>
 
@@ -482,7 +491,7 @@ export default function AddPropertyPage() {
 
           {/* Summary */}
           <div className="space-y-4">
-            <div className="bg-gray-50 rounded-lg p-4">
+            <div className="bg-slate-50 rounded-xl p-5 border border-border/40">
               <h3 className="text-sm font-medium text-muted-foreground mb-2">Basic Info</h3>
               <p className="font-semibold">{basic.title || 'Untitled'}</p>
               <p className="text-sm text-muted-foreground mt-1">{basic.description}</p>
@@ -496,7 +505,7 @@ export default function AddPropertyPage() {
               </div>
             </div>
 
-            <div className="bg-gray-50 rounded-lg p-4">
+            <div className="bg-slate-50 rounded-xl p-5 border border-border/40">
               <h3 className="text-sm font-medium text-muted-foreground mb-2">Pricing</h3>
               <div className="flex flex-wrap gap-4 text-sm">
                 <span>Per Night: {formatPrice(pricing.pricePerNight)}</span>
@@ -506,7 +515,7 @@ export default function AddPropertyPage() {
               </div>
             </div>
 
-            <div className="bg-gray-50 rounded-lg p-4">
+            <div className="bg-slate-50 rounded-xl p-5 border border-border/40">
               <h3 className="text-sm font-medium text-muted-foreground mb-2">Amenities</h3>
               {selectedAmenities.length === 0 ? (
                 <p className="text-sm text-muted-foreground">None selected</p>
@@ -524,7 +533,7 @@ export default function AddPropertyPage() {
               )}
             </div>
 
-            <div className="bg-gray-50 rounded-lg p-4">
+            <div className="bg-slate-50 rounded-xl p-5 border border-border/40">
               <h3 className="text-sm font-medium text-muted-foreground mb-2">Photos</h3>
               {photos.length === 0 ? (
                 <p className="text-sm text-muted-foreground">No photos uploaded</p>

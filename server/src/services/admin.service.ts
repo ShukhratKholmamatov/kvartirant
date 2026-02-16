@@ -411,13 +411,50 @@ export class AdminService {
         startDate = new Date(now.getFullYear(), now.getMonth() - 1, now.getDate());
     }
 
-    const [newUsers, newBookings, newProperties] = await Promise.all([
+    const [
+      newUsers, newBookings, newProperties,
+      totalUsers, totalGuests, totalLandlords, totalAdmins,
+      totalProperties, approvedProperties, pendingProperties, rejectedProperties, suspendedProperties,
+      totalBookings, pendingBookings, confirmedBookings, completedBookings, cancelledBookings,
+      totalReviews,
+    ] = await Promise.all([
       prisma.user.count({ where: { createdAt: { gte: startDate } } }),
       prisma.booking.count({ where: { createdAt: { gte: startDate } } }),
       prisma.property.count({ where: { createdAt: { gte: startDate } } }),
+      prisma.user.count(),
+      prisma.user.count({ where: { role: 'GUEST' } }),
+      prisma.user.count({ where: { role: 'LANDLORD' } }),
+      prisma.user.count({ where: { role: 'ADMIN' } }),
+      prisma.property.count(),
+      prisma.property.count({ where: { status: 'APPROVED' } }),
+      prisma.property.count({ where: { status: 'PENDING_APPROVAL' } }),
+      prisma.property.count({ where: { status: 'REJECTED' } }),
+      prisma.property.count({ where: { status: 'SUSPENDED' } }),
+      prisma.booking.count(),
+      prisma.booking.count({ where: { status: 'PENDING' } }),
+      prisma.booking.count({ where: { status: 'CONFIRMED' } }),
+      prisma.booking.count({ where: { status: 'COMPLETED' } }),
+      prisma.booking.count({ where: { status: 'CANCELLED' } }),
+      prisma.review.count(),
     ]);
 
-    return { period, startDate, newUsers, newBookings, newProperties };
+    // Top cities
+    const topCities = await prisma.property.groupBy({
+      by: ['city'],
+      where: { status: 'APPROVED' },
+      _count: { id: true },
+      orderBy: { _count: { id: 'desc' } },
+      take: 8,
+    });
+
+    return {
+      period, startDate, newUsers, newBookings, newProperties,
+      totalUsers, totalGuests, totalLandlords, totalAdmins,
+      totalProperties, approvedProperties, pendingProperties, rejectedProperties, suspendedProperties,
+      totalBookings, pendingBookings, confirmedBookings, completedBookings, cancelledBookings,
+      totalReviews,
+      topCities: topCities.map((c) => ({ city: c.city, count: c._count.id })),
+    };
   }
 
   // ========================

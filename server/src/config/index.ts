@@ -39,3 +39,4 @@ export const config = {
     uploadDir: path.resolve(__dirname, '../../uploads'),
   },
 };
+  

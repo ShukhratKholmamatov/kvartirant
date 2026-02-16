@@ -1,9 +1,9 @@
 import { Link } from 'react-router-dom';
-import { Home, ArrowLeft, Search } from 'lucide-react';
+import { Home, Search } from 'lucide-react';
 
 export default function NotFoundPage() {
   return (
-    <div className="min-h-[60vh] flex items-center justify-center px-4 py-16">
+    <div className="min-h-[60vh] flex items-center justify-center px-4 sm:px-6 lg:px-8 py-16">
       <div className="text-center max-w-md">
         <div className="text-8xl font-bold text-primary/20 mb-4">404</div>
         <h1 className="text-2xl font-bold mb-2">Page Not Found</h1>
